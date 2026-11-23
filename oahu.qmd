@@ -1,0 +1,35 @@
+---
+title: "Understanding Oʻahu's Housing Landscape"
+format: 
+  dashboard:
+    css: styles.css
+    theme: 
+      light: cerulean
+      dark: superhero
+---
+
+# About
+
+**About This Project**
+
+This dashboard explores how population growth relates to housing availability and affordability across different areas of Oʻahu.
+
+**Research Questions**
+
+1.  `Population Growth`: Which area of Oʻahu has the highest population, and how has this changed over time?
+2.  `Population and Housing`: How does population relate to housing units, household income, and rental costs?
+3.  `Housing Affordability`: Which area of Oʻahu is the most affordable to live in?
+
+# Explore
+
+**Look at the Data Table**
+
+```{r, echo=FALSE, warning=FALSE, message=FALSE}
+library(tidyverse)
+library(plotly)
+library(sf)
+oahu <- st_read("oahu_housing_merged.geojson", quiet = TRUE)
+table_data <- oahu
+
+knitr::kable(table_data)
+```
