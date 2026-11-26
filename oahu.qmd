@@ -6,6 +6,7 @@ format:
     theme: 
       light: cerulean
       dark: superhero
+    scrolling: true
 ---
 
 # About
@@ -13,6 +14,10 @@ format:
 **About This Project**
 
 This dashboard explores how population growth relates to housing availability and affordability across different areas of Oʻahu.
+
+**About the Data**
+
+The dataset I chose for my final project comes from UHERO (University of Hawaiʻi Economic Research Organization), which provides a wide variety of economic data and research related to Hawaiʻi. I decided to focus on Oʻahu's housing industry because, as the island's population continues to grow, the demand for housing increases as well. The dataset includes information on population, housing units, household income, and rental costs. By exploring these factors, I hope to better understand how population growth relates to housing availability and affordability across different areas of Oʻahu.
 
 **Research Questions**
 
@@ -24,12 +29,114 @@ This dashboard explores how population growth relates to housing availability an
 
 **Look at the Data Table**
 
+The Oʻahu dataset includes 297 observations and 9 variables. The data spans 10 years from 2014-2024 and includes 27 different areas on Oʻahu. The Geometry column holds the spatial boundary data allowing us to map polygon shapes for each region. I created a new column called Population Density which calculated the population per square mile in each area. I will use this calculation for my analysis.
+
 ```{r, echo=FALSE, warning=FALSE, message=FALSE}
 library(tidyverse)
+library(dplyr)
 library(plotly)
 library(sf)
+library(units) # attaches physical measurments to numerical vectors (ex: mi to lat, lon)
+library(ggiraph)
+
+# Loading in my dataset
 oahu <- st_read("oahu_housing_merged.geojson", quiet = TRUE)
-table_data <- oahu
+
+# Creating a df to hold our population density column
+oahu_density <- oahu |>
+  mutate(
+    area_sq_mi = as.numeric(set_units(st_area(oahu), mi^2)),
+    pop_density = Population / area_sq_mi
+  )
+
+# Displaying my Data Table
+table_data <- oahu_density |>
+  dplyr::rename(
+    "Year" = year,
+    "Median Houshold Income" = Median.household.income,
+    "Median Rent" = Median.rent..Source..Census.Bureau.,
+    "Median Home Price" = Median.single.family.home.price,
+    "Housing Units" = Housing.units,
+    "Zip Code" = ZCTA5CE20,
+    "Geometry" = geometry,
+    "Population Density" = pop_density,
+    "Area (Square Mile)" = area_sq_mi,
+    "Area Name" = Area
+    ) |>
+  dplyr::select(-GEOID20, -GEOIDFQ20, -CLASSFP20, -MTFCC20, -FUNCSTAT20, -ALAND20, -AWATER20, -INTPTLAT20, -INTPTLON20, -New.single.family.homes.permitted) # removed since we don't need
 
 knitr::kable(table_data)
+
+
+```
+
+# Population Growth
+
+## Row 1
+
+### Column 1
+
+```{r}
+
+
+oahu_density_map <- ggplot(oahu_density) +
+  geom_sf_interactive(
+    aes(
+      fill = pop_density,
+      tooltip = paste0(
+        "Area: ", Area, "\n",
+        "ZIP Code: ", ZCTA5CE20, "\n",
+        "Population Density: ", scales::comma(pop_density, accuracy = 0.1), " / sq mi"
+      )
+    ),
+    color = "white",
+    linewidth = 0.5
+  ) +
+  scale_fill_viridis_c(
+    option = "plasma",
+    name = "People / sq mi",
+    trans = "sqrt",
+    breaks = c(100, 500, 2000, 5000, 15000),
+    labels = scales::comma
+  ) +
+  labs(title = "Population Density Across Oʻahu") +
+  theme_void() +
+  theme(plot.margin = margin(0, 0, 0, 0))
+
+girafe(ggobj = oahu_density_map, 
+       width_svg = 6.5,
+       height_svg = 5.5,
+       options = list(
+         opts_sizing(rescale = FALSE, width = 1)
+       )
+)
+```
+
+### Column 2
+
+```{r}
+oahu_population_map <- ggplot(oahu) +
+  geom_sf_interactive(
+    aes(
+      fill = Population,
+      tooltip = paste0(
+        "Area: ", Area, "\n",
+        "ZIP Code: ", ZCTA5CE20, "\n",
+        "Population: ", scales::comma(Population)
+      )
+    ),
+    color = "white",
+    linewidth = 0.4
+  ) +
+  scale_fill_viridis_c(option = "plasma") +
+  labs(title = "Population Across Oʻahu") +
+  theme_void()
+
+girafe(ggobj = oahu_population_map, 
+       width_svg = 6.5,
+       height_svg = 5.5,
+       options = list(
+         opts_sizing(rescale = FALSE, width = 1)
+       )
+)
 ```
