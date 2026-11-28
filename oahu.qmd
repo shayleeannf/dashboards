@@ -74,11 +74,46 @@ knitr::kable(table_data)
 
 ## Row 1
 
+**Population vs. Population Density Across Oʻahu**
+
+Looking at raw population (left) makes large ZIP codes in Central and West Oʻahu stand out simply because they cover so much land. Switching to population density (right) factors in land area and shows where people are actually packed closest together in urban Honolulu. Because Oʻahu ZIP codes vary wildly in physical size, density gives a much fairer way to compare housing pressure across neighborhoods.
+
+## Row 2
+
 ### Column 1
 
 ```{r}
+# Creating the population choropleth map
+oahu_population_map <- ggplot(oahu) +
+  geom_sf_interactive(
+    aes(
+      fill = Population,
+      tooltip = paste0(
+        "Area: ", Area, "\n",
+        "ZIP Code: ", ZCTA5CE20, "\n",
+        "Population: ", scales::comma(Population)
+      )
+    ),
+    color = "white",
+    linewidth = 0.4
+  ) +
+  scale_fill_viridis_c(option = "plasma") +
+  labs(title = "Population Across Oʻahu in 2024") +
+  theme_void()
 
+girafe(ggobj = oahu_population_map, 
+       width_svg = 6.5,
+       height_svg = 5.5,
+       options = list(
+         opts_sizing(rescale = FALSE, width = 1)
+       )
+)
+```
 
+### Column 2
+
+```{r}
+# Creating the population density choropleth map
 oahu_density_map <- ggplot(oahu_density) +
   geom_sf_interactive(
     aes(
@@ -99,7 +134,7 @@ oahu_density_map <- ggplot(oahu_density) +
     breaks = c(100, 500, 2000, 5000, 15000),
     labels = scales::comma
   ) +
-  labs(title = "Population Density Across Oʻahu") +
+  labs(title = "Population Density Across Oʻahu in 2024") +
   theme_void() +
   theme(plot.margin = margin(0, 0, 0, 0))
 
@@ -112,31 +147,113 @@ girafe(ggobj = oahu_density_map,
 )
 ```
 
-### Column 2
+# Population and Housing
+
+## Row 1
+
+**Population Density vs. Housing Units Across Oʻahu**
+
+Overall, areas with higher population density tend to have more housing units, as shown by the upward trend line. However, the dots don't follow a tight straight line—some moderately dense neighborhoods actually pack in over 25,000 housing units, while Oʻahu's most densely crowded urban core (far right, near 26,000+ people/sq mi) sits around 16,000 units. That gap shows that high crowding doesn't always come with a proportional jump in available housing.
+
+## Row 2
 
 ```{r}
-oahu_population_map <- ggplot(oahu) +
-  geom_sf_interactive(
-    aes(
-      fill = Population,
-      tooltip = paste0(
-        "Area: ", Area, "\n",
-        "ZIP Code: ", ZCTA5CE20, "\n",
-        "Population: ", scales::comma(Population)
-      )
-    ),
-    color = "white",
-    linewidth = 0.4
-  ) +
-  scale_fill_viridis_c(option = "plasma") +
-  labs(title = "Population Across Oʻahu") +
-  theme_void()
+# Creating a scatter plot showing correlation between population density and housing units
+# Creating a df with just the year 2024
+oahu_density_24 <- oahu_density |>
+  filter(year == 2024)
 
-girafe(ggobj = oahu_population_map, 
-       width_svg = 6.5,
-       height_svg = 5.5,
-       options = list(
-         opts_sizing(rescale = FALSE, width = 1)
-       )
+# Calculate the correlation coefficient (r)
+r_value <- round(cor(oahu_density_24$pop_density, oahu_density_24$Housing.units, use = "complete.obs"), 2)
+
+# Creating the tooltip
+scatter_tooltip <- paste0(
+  "<b>", oahu_density_24$Area, "</b>",
+  "<br>ZIP Code: ", oahu_density_24$ZCTA5CE20,
+  "<br>Population Density: ", scales::comma(oahu_density_24$pop_density), " /sq mi",
+  "<br>Housing Units: ", scales::comma(oahu_density_24$Housing.units)
 )
+line_tooltip <- paste0("Linear Trend Line<br>Correlation (r): ", r_value)
+
+# Creating the visual
+pop_units <- ggplot(oahu_density_24, aes(oahu_density_24$pop_density, oahu_density_24$Housing.units)) +
+  geom_point(aes(text = scatter_tooltip)) +
+  geom_smooth(aes(text = line_tooltip), method = "lm", se = FALSE, color = "#54A2E1") +
+  scale_x_continuous(labels = scales::comma) +
+  scale_y_continuous(labels = scales::comma) +
+  labs(
+    title = "Population Density vs. Housing Units in 2024",
+    x = "Population Density (People/sq mi)",
+    y = "Number of Housing Units"
+  ) +
+  theme_minimal()
+
+ggplotly(pop_units, tooltip = "text")
+```
+
+# Housing Affordability
+
+**Rent-to-Income Ratio Across Oʻahu**
+
+To compare affordability fairly across neighborhoods, this chart looks at the rent-to-income ratio—the share of median household income going toward rent—with the dashed orange line marking the standard 30% affordability threshold. Only a handful of areas cross or sit right at that 30% line, led by **Wahiawā** and **Salt Lake** near 38–39%, followed by **Waikīkī** and **Kailua**. Most other Oʻahu areas fall below the 30% mark, with **Waimānalo** having the lowest rent-to-income burden around 17%, showing that affordability depends just as much on local household income as it does on raw rent prices.
+
+```{r}
+# Creating a bar graph showing the rate-to-income ratio aross different areas
+# Mutating the df to add a ratio column and make the names of the areas shorter
+oahu_density_24 <- oahu_density_24 |>
+  mutate(
+    Rent.to.Income = ((Median.rent..Source..Census.Bureau. * 12) / (Median.household.income)) * 100,
+    Area = recode(Area,
+                  "Ala Moana, Ward, etc." = "Ala Moana",
+                  "Downtown Honolulu, Pauoa, etc." = "Honolulu",
+                  "ʻĀina Haina, Kuliʻouʻou" = "ʻĀina Haina",
+                  "Kāhala, Kaimukī, etc." = "Kāhala",
+                  "Kalihi, Moanalua, etc." = "Kalihi",
+                  "Makiki, Mānoa, etc." = "Makiki",
+                  "McCully, Mōʻiliʻili, etc." = "McCully",
+                  "Nuʻuanu, Liliha, etc." = "Nuʻuanu",
+                  "Salt Lake, JBPHH, etc." = "Salt Lake",
+                  "Waikīkī, Kapahulu, etc." = "Waikīkī"
+                  )
+    )
+
+# Creating the tooltip
+bar_tooltip <- paste0(
+  "<b>", oahu_density_24$Area, "</b>",
+  "<br>Median Annual Income: $", scales::comma(oahu_density_24$Median.household.income),
+  "<br>Median Monthly Rent: $", scales::comma(oahu_density_24$Median.rent..Source..Census.Bureau.),
+  "<br>Rent-to-Income: ", scales::comma(oahu_density_24$Rent.to.Income), " %"
+)
+
+# Creating the visual
+bar_aff <- ggplot(oahu_density_24, aes(reorder(Area, Rent.to.Income), Rent.to.Income, text = bar_tooltip)) +
+  geom_col(fill = "#54A2E1", width = 0.7) +
+  geom_hline(yintercept = 30,
+             linetype = "dashed",
+             color = "#E69F00",
+             linewidth = 0.8) +
+  coord_flip() +
+  scale_y_continuous(
+    limits = c(0, 45),
+    breaks = seq(0, 40, 10)
+  ) +
+  labs(
+    title = "Rent-to-Income Ratio Across Oʻahu",
+    x = "Area",
+    y = "Rent-to-Income Ratio (%)"
+  ) +
+  theme_minimal() +
+  theme(
+    axis.title.y = element_text(
+      margin = margin(r = 35)
+    ),
+    plot.margin = margin(10, 20, 10, 30)
+  )
+
+ggplotly(bar_aff, tooltip = "text") |>
+  layout(
+    yaxis = list(
+      title = list(standoff = 20)
+    )
+  )
 ```
