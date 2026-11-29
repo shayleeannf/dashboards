@@ -21,7 +21,7 @@ The dataset I chose for my final project comes from UHERO (University of Hawaiʻ
 
 **Research Questions**
 
-1.  `Population Growth`: Which area of Oʻahu has the highest population, and how has this changed over time?
+1.  `Population vs. Population Density`: "Where do the most people live on Oʻahu, and how does looking at crowding (population density) change where housing demand looks highest?"
 2.  `Population and Housing`: How does population relate to housing units, household income, and rental costs?
 3.  `Housing Affordability`: Which area of Oʻahu is the most affordable to live in?
 
@@ -70,7 +70,7 @@ knitr::kable(table_data)
 
 ```
 
-# Population Growth
+# Population vs. Population Density
 
 ## Row 1
 
