@@ -14,6 +14,6 @@ This dataset describes 344 penguins and comes form the palerpenguins package. Th
 
 This dataset includes 85 different candies and their specific properties. The dashboard compares sugar content to popularity answering the question: Does more sugar mean more popular? Click the link to learn more!
 
-### CS-204 Dashboard
+### CS-201 Dashboard
 
 The Oʻahu dataset includes 297 observations and 9 variables. The data spans 10 years from 2014-2024 and includes 27 different areas on Oʻahu. This dashboard explores how population growth relates to housing availability and affordability across different areas of Oʻahu. Click the link to learn more!

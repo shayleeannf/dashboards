@@ -13,7 +13,7 @@ website:
       - href: candy.qmd
         text: Candy
       - href: oahu.qmd
-        text: CS-204 Dashboard
+        text: CS-201 Dashboard
       - icon: house-door-fill
         href: https://shayleeannf.github.io
         target: blank
