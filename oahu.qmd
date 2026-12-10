@@ -17,12 +17,12 @@ This dashboard explores how population growth relates to housing availability an
 
 **About the Data**
 
-The dataset I chose for my final project comes from UHERO (University of Hawaiʻi Economic Research Organization), which provides a wide variety of economic data and research related to Hawaiʻi. I decided to focus on Oʻahu's housing industry because, as the island's population continues to grow, the demand for housing increases as well. The dataset includes information on population, housing units, household income, and rental costs. By exploring these factors, I hope to better understand how population growth relates to housing availability and affordability across different areas of Oʻahu.
+The dataset I chose for my final project comes from UHERO (University of Hawaiʻi Economic Research Organization), which provides a wide variety of economic data and research related to Hawaiʻi. I decided to focus on Oʻahu's housing industry because, as the island's population continues to grow, the demand for housing increases as well. The dataset includes information on population, housing units, household income, and rental costs per ZIP code on Oʻahu. By exploring these factors, I hope to better understand how population growth relates to housing availability and affordability across different areas of Oʻahu.
 
 **Research Questions**
 
 1.  `Population vs. Population Density`: Where do the most people live on Oʻahu, and how does looking at crowding (population density) change where housing demand looks highest?
-2.  `Population and Housing`: How does population density relate to housing units, household income, and rental costs?
+2.  `Population and Housing`: How does population density relate to housing units?
 3.  `Housing Affordability`: Which area of Oʻahu is the most affordable to live in?
 
 # Explore
@@ -257,3 +257,19 @@ ggplotly(bar_aff, tooltip = "text") |>
     )
   )
 ```
+
+# Conclusion
+
+**Key Takeaways**
+
+From creating this dashboard, I found that across the 27 areas on Oʻahu housing pressure on the island is shaped by neighborhood density, housing stock capacity, and local household income rather than population size or rent price alone.
+
+**Answers to my Research Questions**
+
+1.  `Population vs. Population Density`: As of 2024, raw population is the highest in the ʻEwa Gentry area with 83,692 people. When we factor in land area the McCully area is the most tightly concentrated and where neighborhood-level crowding is the highest.
+2.  `Population and Housing`: While areas with higher population density generally contain more housing units, the relationship isn't strong. For example, the ʻEwa Gentry area has a population density of 4,400 people per square mile and it has over 25,000 housing units while the McCully area has a population density of 26,600 people per square mile and it has only 16,500 housing units.
+3.  `Housing Affordability`: After measuring affordability with the rent-to-income ratio and using the 30% threshold, we saw that only a few areas cross or sit right at this line. I found that the most affordable area to live in on Oʻahu is the Waimānalo area.
+
+**Future Exploration**
+
+To further my analysis I would like to create a way to track the 10 change of all of my variables from 2014 to 2024. This would help show which areas on Oʻahu experienced the fastest widening gap between population density and housing units. I would also like to expand my findings to include all of the Hawaiian Islands so that we can look at the differences per island.
